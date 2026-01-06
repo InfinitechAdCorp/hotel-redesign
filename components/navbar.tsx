@@ -5,7 +5,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/auth-context"
-import { LogOut, Menu, X } from "lucide-react"
+import { LogOut, Menu, X, CircleUserRound } from "lucide-react"
 import { useState } from "react"
 import PWAInstallButton from "@/components/PWAInstallButton"
 
@@ -18,7 +18,7 @@ export function Navbar() {
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
     { href: "/rooms", label: "Rooms" },
-    { href: "/contact", label: "Contact Us" },
+    { href: "/contact", label: "Contact" },
   ]
 
   const isActive = (href: string) => {
@@ -34,7 +34,7 @@ export function Navbar() {
   }
 
   return (
-    <nav className="bg-background border-b border-border sticky top-0 z-40">
+    <nav className="bg-linear-to-br from-red-900 via-red-800 to-red-900 shadow-xl sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -43,13 +43,13 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-3">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive(item.href) ? "text-primary border-b-2 border-primary" : "text-foreground hover:text-primary"
+                className={`px-3 py-2 text-sm font-medium text-red-100 transition-colors ${
+                  isActive(item.href) ? "border-b-2 border-red-200" : "text-foreground hover:text-red-200"
                 }`}
               >
                 {item.label}
@@ -58,35 +58,31 @@ export function Navbar() {
           </div>
 
           {/* Desktop Auth Buttons + PWA Install */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-2 text-red-900">
             {/* PWA Install Text */}
             <PWAInstallButton />
             
             {user ? (
-              <div className="flex items-center space-x-4">
-                <Link href="/profile" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Profile
+              <div className="flex items-center px-3 space-x-3">
+                <Link href="/profile">
+                  <CircleUserRound className="text-red-200 hover:text-red-300" />
                 </Link>
-                <span className="text-sm text-muted-foreground">Welcome, {user.username}</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLogout}
-                  className="flex items-center space-x-2 bg-transparent"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Logout</span>
-                </Button>
+                  <LogOut
+                    onClick={handleLogout}
+                    className="text-red-200 hover:text-red-300 cursor-pointer"
+                    size={20}
+                  />
+
               </div>
             ) : (
               <div className="flex items-center space-x-2">
                 <Link href="/register">
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="bg-red-900 text-red-200 border border-red-200 hover:bg-red-200 hover:text-red-900 hover:border-red-900">
                     Register
                   </Button>
                 </Link>
                 <Link href="/login">
-                  <Button variant="default" size="sm">
+                  <Button variant="default" size="sm" className="px-6 bg-red-200 text-red-900 border border-red-900 hover:bg-red-900 hover:text-red-200 hover:border-red-200">
                     Login
                   </Button>
                 </Link>
@@ -95,13 +91,13 @@ export function Navbar() {
           </div>
 
           {/* Mobile: PWA Install Text + Menu Button */}
-          <div className="md:hidden flex items-center space-x-3">
+          <div className="md:hidden flex items-center space-x-3 text-red-900">
             {/* PWA Install Text for Mobile - positioned between logo and hamburger */}
             <PWAInstallButton />
             
             {/* Mobile Menu Button */}
             <Button variant="ghost" size="sm" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5 text-red-200 border rounded-xl" /> : <Menu className="w-5 h-5 text-red-200" />}
             </Button>
           </div>
         </div>
@@ -114,8 +110,8 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`block px-3 py-2 text-base font-medium transition-colors ${
-                    isActive(item.href) ? "text-primary bg-muted" : "text-foreground hover:text-primary hover:bg-muted"
+                  className={`block px-3 py-2 text-base text-red-200 hover:text-red-700 active:text-red-700 font-medium transition-colors ${
+                    isActive(item.href) ? "bg-muted" : "text-foreground hover:bg-muted"
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
@@ -125,31 +121,37 @@ export function Navbar() {
               <div className="border-t border-border pt-4 mt-4">
                 {user ? (
                   <div className="space-y-2">
-                    <div className="px-3 py-2 text-sm text-muted-foreground">Welcome, {user.username}</div>
-                    <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="ghost" size="sm" className="w-full justify-start">
-                        Profile
+                    {/* keep avatar+welcome visible, but show Profile + Logout buttons below */}
+                    <div className="flex items-center px-3 space-x-3">
+                      <div className="flex items-center justify-center">
+                        <CircleUserRound className="text-red-200 w-8 h-8 py-1" />
+                          <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)}>
+                            <div className="text-md text-red-100 py-1 pt-2">Welcome, {user.name}</div>
+                          </Link>
+                      </div>
+                    </div>
+
+                    <div className="px-3 flex flex-col space-y-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleLogout}
+                        className="w-full flex items-center justify-center space-x-2"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Logout</span>
                       </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleLogout}
-                      className="w-full flex items-center justify-center space-x-2 bg-transparent"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Logout</span>
-                    </Button>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="outline" size="sm" className="w-full bg-transparent">
+                      <Button variant="outline" size="sm" className="w-full my-2 bg-red-900 text-red-200 border border-red-200 hover:bg-red-200 hover:text-red-900 hover:border-red-900">
                         Register
                       </Button>
                     </Link>
                     <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="default" size="sm" className="w-full">
+                      <Button variant="default" size="sm" className="w-full my-2 px-6 bg-red-200 text-red-900 border border-red-900 hover:bg-red-900 hover:text-red-200 hover:border-red-200">
                         Login
                       </Button>
                     </Link>
